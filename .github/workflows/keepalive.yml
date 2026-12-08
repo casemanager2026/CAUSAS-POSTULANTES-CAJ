@@ -1,9 +1,7 @@
-# Evita que Supabase (plan gratis) pause el proyecto por inactividad.
-# Requiere 2 "Repository secrets": SUPABASE_URL y SUPABASE_ANON_KEY.
 name: keepalive
 on:
   schedule:
-    - cron: '17 9 */3 * *'   # cada 3 días
+    - cron: '17 9 */3 * *'
   workflow_dispatch:
 jobs:
   ping:
@@ -11,7 +9,8 @@ jobs:
     steps:
       - name: Ping Supabase
         run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" -X POST "${{ secrets.SUPABASE_URL }}/rest/v1/rpc/ping" \
-            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" -H "Content-Type: application/json" -d '{}')
-          echo "HTTP $code"
-          test "$code" = "200"
+          h="apikey: ${{ secrets.SUPABASE_ANON_KEY }}"
+          c1=$(curl -s -o /dev/null -w "%{http_code}" -X POST "${{ secrets.SUPABASE_URL }}/rest/v1/rpc/ping" -H "$h" -H "Content-Type: application/json" -d '{}')
+          c2=$(curl -s -o /dev/null -w "%{http_code}" "${{ secrets.SUPABASE_URL }}/rest/v1/perfiles?select=user_id&limit=1" -H "$h")
+          echo "rpc=$c1 tabla=$c2"
+          test "$c2" = "200"
